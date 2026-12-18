@@ -353,6 +353,21 @@ export async function* fetchAIResponse(params: {
         return;
       }
 
+      // Transient provider/network-side failures should also fall back to Smart AI
+      if ([408, 500, 502, 503, 504].includes(response.status)) {
+        console.warn(
+          `[SmartAI] Provider ${provider?.id} transient error (${response.status}). Auto-falling back to Smart AI Engine...`
+        );
+        yield* executeSmartAIResponse({
+          userMessage,
+          systemPrompt: enhancedSystemPrompt,
+          imagesBase64,
+          history,
+          signal,
+        });
+        return;
+      }
+
       yield `API request failed: ${response.status} ${response.statusText}${
         errorText ? ` - ${errorText}` : ""
       }`;

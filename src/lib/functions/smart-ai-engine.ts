@@ -51,7 +51,7 @@ export function isRateLimitOrQuotaError(
   status: number,
   responseText: string = ""
 ): boolean {
-  if (status === 429 || status === 503 || status === 502 || status === 504) {
+  if ([408, 429, 500, 502, 503, 504].includes(status)) {
     return true;
   }
   const lower = responseText.toLowerCase();
@@ -64,7 +64,13 @@ export function isRateLimitOrQuotaError(
     lower.includes("overloaded") ||
     lower.includes("temporarily unavailable") ||
     lower.includes("exceeded your current quota") ||
-    lower.includes("credit balance")
+    lower.includes("credit balance") ||
+    lower.includes("insufficient_quota") ||
+    lower.includes("throttl") ||
+    lower.includes("capacity") ||
+    lower.includes("service unavailable") ||
+    lower.includes("upstream") ||
+    lower.includes("over capacity")
   );
 }
 
